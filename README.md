@@ -324,7 +324,7 @@ The application also prevents the same user from indexing the same document sour
 ## Project Structure
 
 ```text
-rag-document-assistant/
+document-intelligence-api/
 │
 ├── data/
 │   └── documents/

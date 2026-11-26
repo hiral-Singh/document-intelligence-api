@@ -1,11 +1,9 @@
 [project]
-name = "rag-document-assistant"
+name = "document-intelligence-api"
 version = "0.1.0"
 description = "A Retrieval-Augmented Generation document question-answering API built with FastAPI, PostgreSQL/pgvector, Hugging Face embeddings, and Groq."
 readme = "README.md"
-authors = [
-    { name = "mhrznamrit", email = "mhrznamrit@gmail.com" }
-]
+
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.142.1",
