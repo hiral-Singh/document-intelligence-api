@@ -316,6 +316,3 @@ The backend suite covers authentication, API validation, migration integrity, sc
 - The frontend stores the access token in browser storage, which is appropriate for this portfolio application but should be reconsidered alongside a production threat model.
 - Automated browser end-to-end tests, deployment automation, production monitoring, and rate limiting are not included.
 
-## Attribution
-
-Created by **Amrit Maharjan** as a software engineering and applied AI portfolio project. Existing upstream attribution and licensing terms remain applicable; third-party packages retain their respective licenses.
