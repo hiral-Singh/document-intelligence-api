@@ -1,3 +1,6 @@
+from datetime import datetime
+from uuid import UUID
+
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
@@ -30,6 +33,7 @@ class QuestionRequest(BaseModel):
         min_length=1,
         description="Question to ask about the knowledge base.",
     )
+    document_id: UUID | None = None
 
     @field_validator("question")
     @classmethod
@@ -57,6 +61,14 @@ class QuestionResponse(BaseModel):
 
 
 class DocumentUploadResponse(BaseModel):
+    document_id: UUID
     filename: str
     file_type: str
     message: str
+
+
+class DocumentSummary(BaseModel):
+    document_id: UUID
+    filename: str
+    file_type: str
+    created_at: datetime

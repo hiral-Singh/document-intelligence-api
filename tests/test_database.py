@@ -72,8 +72,27 @@ class MigrationDefinitionTests(unittest.TestCase):
         self.assertEqual(vector_columns["content"], ("text", True))
         self.assertEqual(vector_columns["embedding"], ("vector(384)", True))
         self.assertEqual(vector_columns["user_id"][0], "text")
+        self.assertEqual(vector_columns["document_id"], ("uuid", False))
+        self.assertEqual(vector_columns["chunk_index"], ("integer", False))
         self.assertEqual(EXPECTED_PRIMARY_KEYS["document_embeddings"], "langchain_id")
         self.assertIn("document_embeddings_embedding_hnsw_idx", EXPECTED_INDEXES)
+
+    def test_document_management_migration_is_additive_and_owner_scoped(self):
+        migration = load_migrations()[1]
+        sql = migration.sql.lower()
+
+        self.assertEqual(migration.version, "002_document_management.sql")
+        self.assertIn("create table documents", sql)
+        self.assertIn("user_id uuid not null references users", sql)
+        self.assertIn("document_id uuid", sql)
+        self.assertIn("chunk_index integer", sql)
+        self.assertIn("foreign key (document_id, user_id)", sql)
+        self.assertIn("unique (id, user_id_text)", sql)
+        self.assertIn("unique index document_embeddings_document_chunk_uidx", sql)
+        self.assertIn("where document_id is not null", sql)
+        self.assertNotIn("drop table", sql)
+        self.assertNotIn("truncate", sql)
+        self.assertNotIn("update document_embeddings", sql)
 
     def test_migration_files_are_version_ordered_and_have_checksums(self):
         migrations = load_migrations()
@@ -93,6 +112,8 @@ class SchemaValidationTests(unittest.TestCase):
                 ("content", "text", True),
                 ("embedding", "vector(768)", True),
                 ("user_id", "text", False),
+                ("document_id", "uuid", False),
+                ("chunk_index", "integer", False),
                 ("langchain_metadata", "json", False),
             ]
         )

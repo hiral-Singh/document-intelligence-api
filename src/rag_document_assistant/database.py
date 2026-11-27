@@ -18,24 +18,39 @@ EXPECTED_TABLE_COLUMNS = {
         "password_hash": ("text", True),
         "created_at": ("timestamp with time zone", True),
     },
+    "documents": {
+        "id": ("uuid", True),
+        "user_id": ("uuid", True),
+        "user_id_text": ("text", None),
+        "filename": ("text", True),
+        "file_type": ("text", True),
+        "ingestion_status": ("text", True),
+        "created_at": ("timestamp with time zone", True),
+    },
     "document_embeddings": {
         "langchain_id": ("uuid", True),
         "content": ("text", True),
         "embedding": ("vector(384)", True),
         "user_id": ("text", None),
+        "document_id": ("uuid", False),
+        "chunk_index": ("integer", False),
         "langchain_metadata": (("json", "jsonb"), None),
     },
 }
 
 EXPECTED_PRIMARY_KEYS = {
     "users": "id",
+    "documents": "id",
     "document_embeddings": "langchain_id",
 }
 
 EXPECTED_INDEXES = {
     "users_email_normalized_uidx",
+    "documents_user_created_idx",
     "document_embeddings_user_id_idx",
     "document_embeddings_user_source_idx",
+    "document_embeddings_document_chunk_uidx",
+    "document_embeddings_user_document_idx",
     "document_embeddings_embedding_hnsw_idx",
 }
 USER_ID_REQUIRED_CONSTRAINT = "document_embeddings_user_id_required"

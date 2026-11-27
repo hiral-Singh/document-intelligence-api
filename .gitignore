@@ -5,15 +5,51 @@ build/
 dist/
 wheels/
 *.egg-info/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
 
 # Virtual environments
 .venv/
+venv/
 
 # Environment variables
 .env
+.env.*
+!.env.example
 
 # Test cache
 .pytest_cache/
 
 # Uploaded user documents
 data/documents/
+
+# Frontend dependencies and generated output
+node_modules/
+frontend/dist/
+coverage/
+
+# Local model and tool caches
+.cache/
+.huggingface/
+huggingface/
+models/
+
+# Logs and local database exports
+*.log
+logs/
+*.dump
+*.backup
+*.pgdump
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.db
+
+# Editor and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,5 +1,5 @@
 from pathlib import Path
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 
@@ -10,9 +10,10 @@ from rag_document_assistant.auth import (
     verify_password,
 )
 from rag_document_assistant.users import create_user, get_user_by_email
-from rag_document_assistant.rag_service import RAGService
+from rag_document_assistant.rag_service import DocumentNotFoundError, RAGService
 from rag_document_assistant.schemas import (
     DocumentUploadResponse,
+    DocumentSummary,
     QuestionRequest,
     QuestionResponse,
     RegisterRequest,
@@ -131,10 +132,11 @@ async def upload_document(
             ),
         )
 
-    user_document_directory = DOCUMENT_DIRECTORY / str(user_id)
-    user_document_directory.mkdir(parents=True, exist_ok=True)
+    document_id = uuid4()
+    document_directory = DOCUMENT_DIRECTORY / str(user_id) / str(document_id)
+    document_directory.mkdir(parents=True, exist_ok=True)
 
-    destination = user_document_directory / filename
+    destination = document_directory / filename
 
     content = await file.read()
 
@@ -157,14 +159,23 @@ async def upload_document(
         chunks_created = service.ingest_document(
             destination,
             user_id=user_id,
+            document_id=document_id,
+            filename=filename,
         )
     except ValueError as exc:
+        destination.unlink(missing_ok=True)
+        document_directory.rmdir()
         raise HTTPException(
             status_code=409,
             detail=str(exc),
         ) from exc
+    except Exception:
+        destination.unlink(missing_ok=True)
+        document_directory.rmdir()
+        raise
 
     return {
+        "document_id": document_id,
         "filename": filename,
         "file_type": extension.lstrip("."),
         "message": (
@@ -174,13 +185,29 @@ async def upload_document(
     }
 
 
+@app.get("/documents", response_model=list[DocumentSummary])
+def list_documents(
+    user_id: UUID = Depends(get_current_user_id),
+):
+    """List documents successfully ingested by the authenticated user."""
+    service = getattr(app.state, "rag_service", rag_service)
+    return service.list_documents(user_id=user_id)
+
+
 @app.post("/ask", response_model=QuestionResponse)
 def ask_question(
     request: QuestionRequest,
     user_id: UUID = Depends(get_current_user_id),
 ):
     service = getattr(app.state, "rag_service", rag_service)
-    return service.answer_question(
-        question=request.question,
-        user_id=user_id,
-    )
+    try:
+        return service.answer_question(
+            question=request.question,
+            user_id=user_id,
+            document_id=request.document_id,
+        )
+    except DocumentNotFoundError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found.",
+        ) from exc

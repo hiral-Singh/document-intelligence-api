@@ -38,7 +38,7 @@ def load_vectorstore(
         embedding_service=embeddings,
         table_name=TABLE_NAME,
         distance_strategy=DistanceStrategy.COSINE_DISTANCE,
-        metadata_columns=["user_id"],
+        metadata_columns=["user_id", "document_id", "chunk_index"],
         k=8,
     )
 
